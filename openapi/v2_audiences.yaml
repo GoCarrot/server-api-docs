@@ -2,7 +2,7 @@ openapi: 3.1.0
 info:
   title: Teak Audience List API
   description: >-
-    Create and update list Audiences from a list of player IDs. Teak builds an
+    Create and update list Audiences from a list of player IDs. Teak loads an
     Audience in the background after you send its list: wait for `upload_state`
     to be `ready` before sending to the Audience or sending its list again.
   version: "2.0"
@@ -27,7 +27,7 @@ paths:
               $ref: "#/components/schemas/CreateAudienceRequest"
       responses:
         "200":
-          description: Audience created. It is built in the background.
+          description: Audience created. It is loaded in the background.
           content:
             application/json:
               schema:
@@ -62,7 +62,7 @@ paths:
         description: The id of a list Audience.
     get:
       operationId: getAudience
-      summary: Read a list Audience, including how far its build has got
+      summary: Read a list Audience, including its loading state
       parameters:
         - $ref: "#/components/parameters/GameId"
         - $ref: "#/components/parameters/SecretKey"
@@ -92,7 +92,7 @@ paths:
       summary: Change a list Audience, or replace its list
       description: >-
         Only the parameters sent change. `PUT` is accepted too. Sending
-        `players` replaces the whole list and builds the Audience again.
+        `players` replaces the whole list and loads the Audience again.
       requestBody:
         required: true
         content:

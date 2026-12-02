@@ -2,7 +2,7 @@
 
 These endpoints create and update list Audiences in Teak: Audiences made from a list of player IDs, like the ones you can upload as a CSV in the Dashboard. Audiences are visible in the Dashboard in the Audiences section, and Schedules send Messages to them (see xref:server-api::page$notifications/v2_scheduled_notifications.adoc[Bulk Schedule Creation]).
 
-An Audience is built in the background after you send the list. Its `upload_state` tells you where it is. Wait for it to be `ready` before you send a Schedule to the Audience, so you only send to a complete Audience, and before you send the list again, so each list finishes building before the next one starts.
+An Audience is loaded in the background after you send the list. Its `upload_state` tells you where it is. Wait for it to be `ready` before you send a Schedule to the Audience, and before you send the list again.
 
 == Creation
 [cols="1h,3a", frame="none", grid="none"]
@@ -27,7 +27,7 @@ An Audience is built in the background after you send the list. Its `upload_stat
 | secret_key
 | Your Teak Server Secret
 | name
-| The name of the Audience to create. Limited to 255 characters. Must not match the name of another Audience for the game that isn't archived, because Schedules find their Audience by name.
+| The name of the Audience to create. Limited to 255 characters. Must not match the name of another Audience for the game that isn't archived.
 | players
 | An array of objects, one per player the Audience should contain, like `[{"id": "player-1"}, {"id": "player-2"}]`. `id` is the player ID you pass to Teak when you identify the player, as a non-blank string or a whole number. `id` is the only key an object accepts today; any other key is an error. Repeated IDs count once. IDs that don't match a player are left out of the Audience.
 |===
@@ -92,7 +92,7 @@ include::partial$response.adoc[]
 
 Changes the name, description or archived state of a list Audience, or replaces its list of players. Only the parameters you send change.
 
-Sending `players` replaces the whole list, and Teak builds the Audience again. Wait for `upload_state` to be `ready` before you send the list again, so each list finishes building before the next one starts.
+Sending `players` replaces the whole list, and Teak loads the Audience again. Wait for `upload_state` to be `ready` before you send the list again.
 
 This endpoint only works on list Audiences. An Audience defined by rules in the Dashboard isn't found.
 
@@ -207,9 +207,9 @@ id:: The id of the Audience.
 name:: The name of the Audience.
 description:: The description of the Audience.
 archived:: true if the Audience is archived.
-upload_state:: Where the Audience is in being built. One of "uploaded", "looking_up", "requesting_warehouse_import", "requested_warehouse_import" or "ready". The Audience is complete when this is "ready".
+upload_state:: The Audience's loading state. One of "uploaded", "looking_up", "requesting_warehouse_import", "requested_warehouse_import" or "ready". The Audience is complete when this is "ready".
 matched_count:: The number of IDs in the latest list that matched a player. null until Teak has counted them.
-unmatched_count:: The number of IDs in the latest list that didn't match a player, so aren't in the Audience. null until Teak has counted them. Check this before you send, to catch a mistyped ID.
+unmatched_count:: The number of IDs in the latest list that didn't match a player, so aren't in the Audience. null until Teak has counted them. Check this before you send.
 
 === Success Response
 
