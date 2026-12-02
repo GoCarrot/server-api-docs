@@ -175,6 +175,9 @@ components:
           description: Must not match the name of another Audience for the app that isn't archived.
         description:
           type: string
+        archived:
+          type: boolean
+          default: false
         players:
           $ref: "#/components/schemas/Players"
     UpdateAudienceRequest:
