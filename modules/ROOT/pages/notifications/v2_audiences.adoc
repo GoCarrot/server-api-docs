@@ -124,7 +124,7 @@ This endpoint only works on list Audiences. An Audience defined by rules in the 
 | description
 | A new description for the Audience.
 | archived
-| A boolean value indicating if the Audience is archived or not. Accepted values are true, false, 1, 0, and the strings "1", "0", "true", "false", "t", "f", "on" and "off" (also in upper case). Any other value is an error. An archived Audience can't be found by name by Schedules. Unarchiving an Audience is an error if another Audience that isn't archived has its name.
+| A boolean value indicating if the Audience is archived or not. Defaults to the current Audience archived state. Accepted falsy values are false, 0, "false" and "0". All other values except null will be interpreted as truthy. An archived Audience can't be found by name by Schedules. Unarchiving an Audience is an error if another Audience that isn't archived has its name.
 | players
 | An array of player objects that replaces the Audience's list. Follows the same rules as when creating an Audience, and can't be empty.
 |===
