@@ -138,7 +138,8 @@ paths:
         `players` replaces the whole list and loads the Audience again. Only a
         list Audience takes `players`; sending the `players` key to any other
         Audience, even with null or an empty array, is a validation error, and
-        nothing changes.
+        nothing changes. mParticle overwrites the name and description of an
+        Audience that comes from it when it next updates the Audience.
       requestBody:
         required: true
         content:

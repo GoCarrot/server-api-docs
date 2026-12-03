@@ -164,6 +164,8 @@ Sending `players` replaces the whole list, and Teak loads the Audience again. Wa
 
 Only a list Audience takes `players`. Sending the `players` key to any other Audience, even with null or an empty array, is a validation error, and nothing changes.
 
+mParticle owns the name and description of an Audience that comes from it. You can change them here, but mParticle overwrites them when it next updates the Audience.
+
 === Required URL Fields
 [cols="1,3a", stripes="even"]
 |===
