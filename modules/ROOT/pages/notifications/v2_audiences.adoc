@@ -269,9 +269,7 @@ Send these as query parameters.
 
 === The Audience Object
 
-Every successful response in this page carries Audience objects with these keys. `upload_state`, `matched_count` and `unmatched_count` describe list Audiences only.
-
-The response doesn't say whether an Audience is a list Audience, and you can't tell from those three keys. List Audiences are the ones you create through this API or upload as a CSV in the Dashboard, so keep track of the ids of the ones you create.
+Every successful response in this page carries Audience objects with these keys:
 
 id:: The id of the Audience.
 name:: The name of the Audience.
@@ -280,6 +278,8 @@ archived:: true if the Audience is archived.
 upload_state:: A list Audience's loading state. One of "uploaded", "looking_up", "requesting_warehouse_import", "requested_warehouse_import" or "ready". The list Audience is complete when this is "ready". Ignore it on other Audiences.
 matched_count:: The number of IDs in the latest list that matched a player. null until Teak has counted them, and on other Audiences.
 unmatched_count:: The number of IDs in the latest list that didn't match a player, so aren't in the Audience. null until Teak has counted them, and on other Audiences. Check this before you send.
+
+`upload_state`, `matched_count` and `unmatched_count` describe list Audiences only. The response doesn't say whether an Audience is a list Audience, and you can't tell from those three keys. List Audiences are the ones you create through this API or upload as a CSV in the Dashboard, so keep track of the ids of the ones you create.
 
 === Success Response
 
