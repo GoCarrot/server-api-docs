@@ -15,7 +15,7 @@ A list Audience is loaded in the background after you send the list. Its `upload
 | 5 requests per second
 |===
 
-Returns your game's Audiences in order of id, including archived ones. Audiences that Teak creates for its own use aren't returned.
+Returns your game's Audiences in ascending order of id, including archived ones. Audiences that Teak creates for its own use aren't returned.
 
 === Required Parameters
 
@@ -37,7 +37,7 @@ Send these as query parameters.
 |Name | Description
 
 | limit
-| The number of Audiences to return. Will be clamped to [1, 1000]. Defaults to 1,000.
+| The maximum number of Audiences to return. Will be clamped to [1, 1000]. Defaults to 1,000.
 | after
 | A pagination token from the `paging` key of a previous response.
 |===
@@ -162,7 +162,7 @@ Changes the name, description or archived state of an Audience, or replaces a li
 
 Sending `players` replaces the whole list, and Teak loads the Audience again. Wait for `upload_state` to be `ready` before you send the list again.
 
-Only a list Audience takes `players`. Sending it to any other Audience is a validation error, and nothing changes.
+Only a list Audience takes `players`. Sending the `players` key to any other Audience, even with null or an empty array, is a validation error, and nothing changes.
 
 === Required URL Fields
 [cols="1,3a", stripes="even"]
@@ -270,6 +270,8 @@ Send these as query parameters.
 === The Audience Object
 
 Every successful response in this page carries Audience objects with these keys. `upload_state`, `matched_count` and `unmatched_count` describe list Audiences only.
+
+The response doesn't say whether an Audience is a list Audience, and you can't tell from those three keys. List Audiences are the ones you create through this API or upload as a CSV in the Dashboard, so keep track of the ids of the ones you create.
 
 id:: The id of the Audience.
 name:: The name of the Audience.

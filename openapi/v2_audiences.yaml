@@ -22,7 +22,7 @@ paths:
       operationId: listAudiences
       summary: List Audiences
       description: >-
-        Returns the app's Audiences in order of id, including archived ones.
+        Returns the app's Audiences in ascending order of id, including archived ones.
         Audiences that Teak creates for its own use aren't returned.
       parameters:
         - $ref: "#/components/parameters/GameId"
@@ -32,7 +32,7 @@ paths:
           schema:
             type: integer
             default: 1000
-          description: The number of Audiences to return. Clamped to 1 through 1000.
+          description: The maximum number of Audiences to return. Clamped to 1 through 1000.
         - name: after
           in: query
           schema:
@@ -136,8 +136,9 @@ paths:
       description: >-
         Only the parameters sent change. `PUT` is accepted too. Sending
         `players` replaces the whole list and loads the Audience again. Only a
-        list Audience takes `players`; sending it to any other Audience is a
-        validation error, and nothing changes.
+        list Audience takes `players`; sending the `players` key to any other
+        Audience, even with null or an empty array, is a validation error, and
+        nothing changes.
       requestBody:
         required: true
         content:
@@ -244,6 +245,11 @@ components:
           $ref: "#/components/schemas/Players"
     Audience:
       type: object
+      description: >-
+        The response doesn't say whether an Audience is a list Audience, and
+        `upload_state`, `matched_count` and `unmatched_count` don't tell you.
+        List Audiences are the ones you create through this API or upload as a
+        CSV in the Dashboard, so keep track of the ids of the ones you create.
       properties:
         id:
           type: integer
