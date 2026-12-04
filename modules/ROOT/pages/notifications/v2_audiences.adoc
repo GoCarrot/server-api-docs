@@ -45,7 +45,7 @@ Send these as query parameters.
 === Success Response
 
 :response-code: 200
-:response-body: JSON dictionary with "status" and "audiences" keys, and potentially a "paging" key. "status" will be "ok". "audiences" is an array of objects, each as described in <<The Audience Object>>. "paging" is a dictionary with "cursors" and "next" keys: "cursors" contains an "after" key, whose value you pass as the `after` parameter to get the next page, and "next" is the path of the next page, with `limit` and `after` but without `game_id` or `secret_key`.
+:response-body: JSON dictionary with "status" and "audiences" keys, and potentially a "paging" key. "status" will be "ok". "audiences" is an array of objects, each as described in <<The Audience Object>>. "paging" is a dictionary with "cursors" and "next" keys: "cursors" contains an "after" key, whose value you pass as the "after" parameter to get the next page, and "next" is the path of the next page, with "limit" and "after" but without "game_id" or "secret_key".
 :response-example: {"status":"ok","audiences":[{"id":12345,"name":"Spring sale testers","description":"Players for the spring sale test","archived":false,"upload_state":"ready","matched_count":2,"unmatched_count":0}],"paging":{"cursors":{"after":"g6JpdsQM..."},"next":"/v2/audiences?limit=1&after=g6JpdsQM..."}}
 include::partial$response.adoc[]
 :!response-example:
