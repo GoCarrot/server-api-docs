@@ -60,6 +60,14 @@ A response has a `paging` key whenever it holds as many Audiences as the limit, 
 :response-body: JSON dictionary with "status" and "errors" keys. "status" will be "error". "errors" will contain the key "game_id" if the App ID is unknown.
 include::partial$response.adoc[]
 
+==== Validation Error
+
+:response-code: 422
+:response-body: JSON dictionary with "status" and "errors" keys. "status" will be "error". "errors" will contain the key "after" if the "after" parameter is not a valid pagination token, such as one that was changed, cut short, or sent empty. Send "after" exactly as you received it, or leave it out to get the first page.
+:response-example: {"status":"error","errors":{"after":["is not a valid pagination token"]}}
+include::partial$response.adoc[]
+:!response-example:
+
 ==== Authorization Error
 
 :response-code: 403
