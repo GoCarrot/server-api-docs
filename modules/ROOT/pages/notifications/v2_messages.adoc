@@ -76,6 +76,13 @@ Description: The `{endpoint}` endpoint allows for querying all notification grou
 
 === Error Responses
 
+==== Invalid Parameter
+
+:response-code: 422
+:response-body: JSON dictionary with 'status' and 'errors' keys. 'status' will be 'error'. 'errors' will contain the key 'after' if the `after` parameter is not a valid pagination token, such as one that was changed, cut short, or sent empty. Send `after` exactly as you received it, or leave it out to get the first page.
+:response-example: {"status":"error","errors":{"after":["is not a valid pagination token"]}}
+include::partial$response.adoc[]
+
 ==== Rate Limit Response
 
 :response-code: 429
