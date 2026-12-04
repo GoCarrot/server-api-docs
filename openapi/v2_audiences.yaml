@@ -1,10 +1,12 @@
 openapi: 3.1.0
 info:
-  title: Teak Audience List API
+  title: Teak Audience API
   description: >-
-    Create and update list Audiences from a list of player IDs. Teak loads an
-    Audience in the background after you send its list: wait for `upload_state`
-    to be `ready` before sending to the Audience or sending its list again.
+    List, read, create and update Audiences. List Audiences are made from a list
+    of player IDs; other Audiences can be listed, read, renamed and archived.
+    Teak loads a list Audience in the background after you send its list: wait
+    for `upload_state` to be `ready` before sending to the Audience or sending
+    its list again.
   version: "2.0"
   contact:
     name: Teak
@@ -16,6 +18,53 @@ servers:
 
 paths:
   /v2/audiences:
+    get:
+      operationId: listAudiences
+      summary: List Audiences
+      description: >-
+        Returns the app's Audiences in ascending order of id, including archived ones.
+        Audiences that Teak creates for its own use aren't returned.
+      parameters:
+        - $ref: "#/components/parameters/GameId"
+        - $ref: "#/components/parameters/SecretKey"
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 1000
+          description: The maximum number of Audiences to return. Clamped to 1 through 1000.
+        - name: after
+          in: query
+          schema:
+            type: string
+          description: The `paging.cursors.after` value from a previous response.
+      responses:
+        "200":
+          description: A page of Audiences.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AudienceListResponse"
+        "403":
+          description: Invalid secret_key.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Unknown game_id.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "422":
+          description: The after parameter is not a valid pagination token.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "429":
+          description: Rate limit exceeded.
     post:
       operationId: createAudience
       summary: Create a list Audience
@@ -59,10 +108,10 @@ paths:
         required: true
         schema:
           type: integer
-        description: The id of a list Audience.
+        description: The id of an Audience.
     get:
       operationId: getAudience
-      summary: Read a list Audience, including its loading state
+      summary: Read an Audience
       parameters:
         - $ref: "#/components/parameters/GameId"
         - $ref: "#/components/parameters/SecretKey"
@@ -80,7 +129,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
         "404":
-          description: No list Audience with that id for the app, or an unknown game_id.
+          description: No Audience with that id for the app, or an unknown game_id.
           content:
             application/json:
               schema:
@@ -89,10 +138,14 @@ paths:
           description: Rate limit exceeded.
     patch:
       operationId: updateAudience
-      summary: Change a list Audience, or replace its list
+      summary: Change an Audience, or replace a list Audience's list
       description: >-
         Only the parameters sent change. `PUT` is accepted too. Sending
-        `players` replaces the whole list and loads the Audience again.
+        `players` replaces the whole list and loads the Audience again. Only a
+        list Audience takes `players`; sending the `players` key to any other
+        Audience, even with null or an empty array, is a validation error, and
+        nothing changes. mParticle overwrites the name and description of an
+        Audience that comes from it when it next updates the Audience.
       requestBody:
         required: true
         content:
@@ -113,7 +166,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
         "404":
-          description: No list Audience with that id for the app, or an unknown game_id.
+          description: No Audience with that id for the app, or an unknown game_id.
           content:
             application/json:
               schema:
@@ -197,6 +250,43 @@ components:
           type: boolean
         players:
           $ref: "#/components/schemas/Players"
+    Audience:
+      type: object
+      description: >-
+        The response doesn't say whether an Audience is a list Audience, and
+        `upload_state`, `matched_count` and `unmatched_count` don't tell you.
+        List Audiences are the ones you create through this API or upload as a
+        CSV in the Dashboard, so keep track of the ids of the ones you create.
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        description:
+          type: [string, "null"]
+        archived:
+          type: boolean
+        upload_state:
+          type: string
+          enum:
+            - uploaded
+            - looking_up
+            - requesting_warehouse_import
+            - requested_warehouse_import
+            - ready
+          description: >-
+            A list Audience is complete when this is `ready`. Ignore it on other
+            Audiences.
+        matched_count:
+          type: [integer, "null"]
+          description: >-
+            IDs in the latest list that matched a player. null until counted,
+            and on Audiences that aren't lists.
+        unmatched_count:
+          type: [integer, "null"]
+          description: >-
+            IDs in the latest list that matched no player. null until counted,
+            and on Audiences that aren't lists.
     AudienceResponse:
       type: object
       properties:
@@ -204,31 +294,33 @@ components:
           type: string
           enum: [ok]
         audience:
+          $ref: "#/components/schemas/Audience"
+    AudienceListResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [ok]
+        audiences:
+          type: array
+          items:
+            $ref: "#/components/schemas/Audience"
+        paging:
           type: object
+          description: >-
+            Present whenever the page holds as many Audiences as the limit, so
+            the last page can be empty. Request pages until it's absent.
           properties:
-            id:
-              type: integer
-            name:
+            cursors:
+              type: object
+              properties:
+                after:
+                  type: string
+            next:
               type: string
-            description:
-              type: [string, "null"]
-            archived:
-              type: boolean
-            upload_state:
-              type: string
-              enum:
-                - uploaded
-                - looking_up
-                - requesting_warehouse_import
-                - requested_warehouse_import
-                - ready
-              description: The Audience is complete when this is `ready`.
-            matched_count:
-              type: [integer, "null"]
-              description: IDs in the latest list that matched a player. null until counted.
-            unmatched_count:
-              type: [integer, "null"]
-              description: IDs in the latest list that matched no player. null until counted.
+              description: >-
+                The path of the next page, with `limit` and `after` but without
+                `game_id` or `secret_key`.
     ErrorResponse:
       type: object
       properties:

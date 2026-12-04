@@ -1,8 +1,84 @@
-= Audience List Management
+= Audience Management
 
-These endpoints create and update list Audiences in Teak: Audiences made from a list of player IDs, like the ones you can upload as a CSV in the Dashboard. Audiences are visible in the Dashboard in the Audiences section, and Schedules send Messages to them (see xref:server-api::page$notifications/v2_scheduled_notifications.adoc[Bulk Schedule Creation]).
+These endpoints list, read, create and update Audiences in Teak. A list Audience is made from a list of player IDs, like the ones you can upload as a CSV in the Dashboard. The API creates list Audiences. It can also list, read, rename and archive your other Audiences, such as those defined by rules in the Dashboard. Audiences are visible in the Dashboard in the Audiences section, and Schedules send Messages to them (see xref:server-api::page$notifications/v2_scheduled_notifications.adoc[Bulk Schedule Creation]).
 
-An Audience is loaded in the background after you send the list. Its `upload_state` tells you where it is. Wait for it to be `ready` before you send a Schedule to the Audience, and before you send the list again.
+A list Audience is loaded in the background after you send the list. Its `upload_state` tells you where it is. Wait for it to be `ready` before you send a Schedule to the Audience, and before you send the list again.
+
+== Listing
+[cols="1h,3a", frame="none", grid="none"]
+|===
+| Endpoint
+| https://api.gocarrot.com/v2/audiences
+| Request Type
+| GET
+| Rate Limiting
+| 5 requests per second
+|===
+
+Returns your game's Audiences in ascending order of id, including archived ones. Audiences that Teak creates for its own use aren't returned.
+
+=== Required Parameters
+
+Send these as query parameters.
+
+[cols="1,3a", stripes="even"]
+|===
+|Name | Description
+
+| game_id
+| Your Teak App ID
+| secret_key
+| Your Teak Server Secret
+|===
+
+=== Optional Parameters
+[cols="1,3a", stripes="even"]
+|===
+|Name | Description
+
+| limit
+| The maximum number of Audiences to return. Will be clamped to [1, 1000]. Defaults to 1,000.
+| after
+| A pagination token from the `paging` key of a previous response.
+|===
+
+=== Success Response
+
+:response-code: 200
+:response-body: JSON dictionary with "status" and "audiences" keys, and potentially a "paging" key. "status" will be "ok". "audiences" is an array of objects, each as described in <<The Audience Object>>. "paging" is a dictionary with "cursors" and "next" keys: "cursors" contains an "after" key, whose value you pass as the "after" parameter to get the next page, and "next" is the path of the next page, with "limit" and "after" but without "game_id" or "secret_key".
+:response-example: {"status":"ok","audiences":[{"id":12345,"name":"Spring sale testers","description":"Players for the spring sale test","archived":false,"upload_state":"ready","matched_count":2,"unmatched_count":0}],"paging":{"cursors":{"after":"g6JpdsQM..."},"next":"/v2/audiences?limit=1&after=g6JpdsQM..."}}
+include::partial$response.adoc[]
+:!response-example:
+
+A response has a `paging` key whenever it holds as many Audiences as the limit, so the last page can be empty. Keep requesting pages until a response has no `paging` key.
+
+=== Error Responses
+
+==== Not Found
+
+:response-code: 404
+:response-body: JSON dictionary with "status" and "errors" keys. "status" will be "error". "errors" will contain the key "game_id" if the App ID is unknown.
+include::partial$response.adoc[]
+
+==== Validation Error
+
+:response-code: 422
+:response-body: JSON dictionary with "status" and "errors" keys. "status" will be "error". "errors" will contain the key "after" if the "after" parameter is not a valid pagination token, such as one that was changed, cut short, or sent empty. Send "after" exactly as you received it, or leave it out to get the first page.
+:response-example: {"status":"error","errors":{"after":["is not a valid pagination token"]}}
+include::partial$response.adoc[]
+:!response-example:
+
+==== Authorization Error
+
+:response-code: 403
+:response-body: JSON dictionary with "status" and "errors" keys. "status" will be "error". "errors" will contain the key "authorization".
+include::partial$response.adoc[]
+
+==== Rate Limit Response
+
+:response-code: 429
+:response-body: JSON dictionary with "status" and "errors" keys. "status" will be "rate_limit". "errors" will contain the key "rate_limit".
+include::partial$response.adoc[]
 
 == Creation
 [cols="1h,3a", frame="none", grid="none"]
@@ -90,11 +166,13 @@ include::partial$response.adoc[]
 | 5 requests per second
 |===
 
-Changes the name, description or archived state of a list Audience, or replaces its list of players. Only the parameters you send change.
+Changes the name, description or archived state of an Audience, or replaces a list Audience's list of players. Only the parameters you send change.
 
 Sending `players` replaces the whole list, and Teak loads the Audience again. Wait for `upload_state` to be `ready` before you send the list again.
 
-This endpoint only works on list Audiences. An Audience defined by rules in the Dashboard isn't found.
+Only a list Audience takes `players`. Sending the `players` key to any other Audience, even with null or an empty array, is a validation error, and nothing changes.
+
+mParticle owns the name and description of an Audience that comes from it. You can change them here, but mParticle overwrites them when it next updates the Audience.
 
 === Required URL Fields
 [cols="1,3a", stripes="even"]
@@ -102,7 +180,7 @@ This endpoint only works on list Audiences. An Audience defined by rules in the 
 |Name | Description
 
 | id
-| The id of a list Audience, as specified by the "id" field in the API response.
+| The id of an Audience, as specified by the "id" field in the API response.
 |===
 
 === Required Parameters
@@ -128,7 +206,7 @@ This endpoint only works on list Audiences. An Audience defined by rules in the 
 | archived
 | A boolean value indicating if the Audience is archived or not. Defaults to the current Audience archived state. Accepted falsy values are false, 0, "false" and "0". Sending null is the same as leaving the parameter out. All other values will be interpreted as truthy. An archived Audience can't be found by name by Schedules. Unarchiving an Audience is an error if another Audience that isn't archived has its name.
 | players
-| An array of player objects that replaces the Audience's list. Follows the same rules as when creating an Audience, and can't be empty.
+| List Audiences only. An array of player objects that replaces the Audience's list. Follows the same rules as when creating an Audience, and can't be empty.
 |===
 
 === Success Response
@@ -142,7 +220,7 @@ include::partial$response.adoc[]
 ==== Not Found
 
 :response-code: 404
-:response-body: JSON dictionary with "status" and "errors" keys. "status" will be "error". "errors" will contain the key "id" if there is no list Audience with that id, or the key "game_id" if the App ID is unknown.
+:response-body: JSON dictionary with "status" and "errors" keys. "status" will be "error". "errors" will contain the key "id" if there is no Audience with that id, or the key "game_id" if the App ID is unknown.
 include::partial$response.adoc[]
 
 ==== Validation Error
@@ -174,7 +252,7 @@ include::partial$response.adoc[]
 | 5 requests per second
 |===
 
-Use this endpoint to check on an Audience after you create it or send it a new list. Like updating, it only finds list Audiences.
+Use this endpoint to read an Audience, such as to check on a list Audience after you create it or send it a new list.
 
 === Required URL Fields
 [cols="1,3a", stripes="even"]
@@ -182,7 +260,7 @@ Use this endpoint to check on an Audience after you create it or send it a new l
 |Name | Description
 
 | id
-| The id of a list Audience, as specified by the "id" field in the API response.
+| The id of an Audience, as specified by the "id" field in the API response.
 |===
 
 === Required Parameters
@@ -201,15 +279,17 @@ Send these as query parameters.
 
 === The Audience Object
 
-Every successful response in this page carries an "audience" object with these keys:
+Every successful response in this page carries Audience objects with these keys:
 
 id:: The id of the Audience.
 name:: The name of the Audience.
 description:: The description of the Audience.
 archived:: true if the Audience is archived.
-upload_state:: The Audience's loading state. One of "uploaded", "looking_up", "requesting_warehouse_import", "requested_warehouse_import" or "ready". The Audience is complete when this is "ready".
-matched_count:: The number of IDs in the latest list that matched a player. null until Teak has counted them.
-unmatched_count:: The number of IDs in the latest list that didn't match a player, so aren't in the Audience. null until Teak has counted them. Check this before you send.
+upload_state:: A list Audience's loading state. One of "uploaded", "looking_up", "requesting_warehouse_import", "requested_warehouse_import" or "ready". The list Audience is complete when this is "ready". Ignore it on other Audiences.
+matched_count:: The number of IDs in the latest list that matched a player. null until Teak has counted them, and on other Audiences.
+unmatched_count:: The number of IDs in the latest list that didn't match a player, so aren't in the Audience. null until Teak has counted them, and on other Audiences. Check this before you send.
+
+`upload_state`, `matched_count` and `unmatched_count` describe list Audiences only. The response doesn't say whether an Audience is a list Audience, and you can't tell from those three keys. List Audiences are the ones you create through this API or upload as a CSV in the Dashboard, so keep track of the ids of the ones you create.
 
 === Success Response
 
@@ -224,7 +304,7 @@ include::partial$response.adoc[]
 ==== Not Found
 
 :response-code: 404
-:response-body: JSON dictionary with "status" and "errors" keys. "status" will be "error". "errors" will contain the key "id" if there is no list Audience with that id, or the key "game_id" if the App ID is unknown.
+:response-body: JSON dictionary with "status" and "errors" keys. "status" will be "error". "errors" will contain the key "id" if there is no Audience with that id, or the key "game_id" if the App ID is unknown.
 include::partial$response.adoc[]
 
 ==== Authorization Error
