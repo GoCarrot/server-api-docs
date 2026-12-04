@@ -176,7 +176,7 @@ Description: The GET `{endpoint}` endpoint retrieves a list of email addresses t
 ! paging
 ! JSON dictonary with 'cursors' and 'next' keys. +
 'cursors' will be a dictionary containing an 'after' key, whose value can be passed as the 'after' parameter to {endpoint} to retrieve the next page. +
-'next' will be the full path and non-authorization query parameters to retrieve the next page.
+'next' will be the full path and non-authorization query parameters to retrieve the next page. 'paging' is omitted when the response holds fewer than `limit` records.
 !===
 | Example
 | [source, json, subs="attributes"]
@@ -189,7 +189,7 @@ Description: The GET `{endpoint}` endpoint retrieves a list of email addresses t
   ],
   "paging": {
     "cursors": {"after": "MTU="},
-    "next": "/{endpoint}?limit=1&after=MTU=&since=2024-09-01T12%3A34%3A56%2B05%3A00"
+    "next": "/{endpoint}?limit=2&after=MTU=&since=2024-09-01T12%3A34%3A56%2B05%3A00"
   }
 }
 ----
