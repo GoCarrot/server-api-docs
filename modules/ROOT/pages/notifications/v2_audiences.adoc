@@ -2,7 +2,7 @@
 
 These endpoints list, read, create and update Audiences in Teak. A list Audience is made from a list of player IDs, like the ones you can upload as a CSV in the Dashboard. The API creates list Audiences. It can also list, read, rename and archive your other Audiences, such as those defined by rules in the Dashboard. Audiences are visible in the Dashboard in the Audiences section, and Schedules send Messages to them (see xref:server-api::page$notifications/v2_scheduled_notifications.adoc[Bulk Schedule Creation]).
 
-A list Audience is loaded in the background after you send the list. Its `upload_state` tells you where it is. Wait for it to be `ready` before you send a Schedule to the Audience, and before you send the list again. If it becomes `failed`, Teak couldn't load the list: stop waiting and send the list again.
+A list Audience is loaded in the background after you send the list. Its `upload_state` tells you where it is. Wait for it to be `ready` before you send a Schedule to the Audience. Wait for `ready` or `failed` before you send the list again. If it becomes `failed`, Teak couldn't load the list, so stop waiting.
 
 == Listing
 [cols="1h,3a", frame="none", grid="none"]
@@ -285,7 +285,7 @@ id:: The id of the Audience.
 name:: The name of the Audience.
 description:: The description of the Audience.
 archived:: true if the Audience is archived.
-upload_state:: A list Audience's loading state. One of "uploaded", "looking_up", "requesting_warehouse_import", "requested_warehouse_import", "ready" or "failed". The list Audience is complete when this is "ready". "failed" means Teak couldn't load the latest list, so the Audience may not hold all of it. Stop waiting and send the list again. Ignore it on other Audiences.
+upload_state:: A list Audience's loading state. One of "uploaded", "looking_up", "requesting_warehouse_import", "requested_warehouse_import", "ready" or "failed". The list Audience is complete when this is "ready". "failed" means Teak couldn't load the latest list, so the Audience may not hold all of it. Stop waiting and send the list again. A load that finishes after Teak gave up still moves `upload_state` to "ready". Ignore `upload_state` on other Audiences.
 matched_count:: The number of IDs in the latest list that matched a player. null until Teak has counted them, and on other Audiences.
 unmatched_count:: The number of IDs in the latest list that didn't match a player, so aren't in the Audience. null until Teak has counted them, and on other Audiences. Check this before you send.
 

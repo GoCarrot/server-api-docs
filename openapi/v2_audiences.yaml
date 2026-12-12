@@ -5,9 +5,9 @@ info:
     List, read, create and update Audiences. List Audiences are made from a list
     of player IDs; other Audiences can be listed, read, renamed and archived.
     Teak loads a list Audience in the background after you send its list: wait
-    for `upload_state` to be `ready` before sending to the Audience or sending
-    its list again. If it becomes `failed`, stop waiting and send the list
-    again.
+    for `upload_state` to be `ready` before sending to the Audience. Wait for
+    `ready` or `failed` before sending its list again. If it becomes `failed`,
+    Teak couldn't load the list, so stop waiting.
   version: "2.0"
   contact:
     name: Teak
@@ -279,8 +279,9 @@ components:
           description: >-
             A list Audience is complete when this is `ready`. `failed` means
             Teak couldn't load the latest list, so the Audience may not hold
-            all of it: stop waiting and send the list again. Ignore it on other
-            Audiences.
+            all of it: stop waiting and send the list again. A load that
+            finishes after Teak gave up still moves `upload_state` to `ready`.
+            Ignore `upload_state` on other Audiences.
         matched_count:
           type: [integer, "null"]
           description: >-
