@@ -6,7 +6,8 @@ info:
     of player IDs; other Audiences can be listed, read, renamed and archived.
     Teak loads a list Audience in the background after you send its list: wait
     for `upload_state` to be `ready` before sending to the Audience or sending
-    its list again.
+    its list again. If it becomes `failed`, stop waiting and send the list
+    again.
   version: "2.0"
   contact:
     name: Teak
@@ -274,8 +275,11 @@ components:
             - requesting_warehouse_import
             - requested_warehouse_import
             - ready
+            - failed
           description: >-
-            A list Audience is complete when this is `ready`. Ignore it on other
+            A list Audience is complete when this is `ready`. `failed` means
+            Teak couldn't load the latest list, so the Audience may not hold
+            all of it: stop waiting and send the list again. Ignore it on other
             Audiences.
         matched_count:
           type: [integer, "null"]
