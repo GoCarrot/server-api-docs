@@ -1,0 +1,199 @@
+= Reward Link Management
+
+These endpoints create, list, read, update and delete reward links, the links you manage in the Dashboard under Links. Use them to make many links from a script, such as one for each day's post.
+
+Every endpoint takes your `game_id` and `secret_key`. Send them as query parameters with GET and DELETE, and in the JSON body with POST, PATCH and PUT.
+
+[cols="1,3a", stripes="even"]
+|===
+|Name | Description
+
+| game_id
+| Your Teak App ID
+| secret_key
+| Your Teak Server Secret
+|===
+
+Each endpoint may be called 5 times per second.
+
+== The Reward Link Object
+
+You write a link with the same keys you read it with. Only `name` is required.
+
+[cols="1,3a", stripes="even"]
+|===
+|Key | Description
+
+| name
+| Your name for the link. Teak doesn't generate one. Up to 255 characters, and not the name of another of your game's reward links, ignoring case. You can reuse the name of a deleted link.
+| url
+| Read only. The link to share.
+| description
+| A note about the link, up to 1,024 characters.
+| bundle_name
+| The name of the Reward Bundle the link gives, ignoring case. null means no reward.
+| redemption_type
+| `"standard"` (the default): many players can claim the same link. `"single_use"`: only one player can claim each link; generate the individual links with Generate Bulk in the Dashboard. `"dynamo"`: a Dynamo Protected Link, which needs Dynamo and ShortLinks set up for your game. You can't change this after you create the link.
+| link_type
+| `"default"` launches the game. `"deeplink"` opens a place in the game. `"outofgame"` goes to a URL outside the game. Some older links read as `"split"`, which you can't set.
+| link
+| Where a `"deeplink"` link goes, as a path such as `"/store"`, or where an `"outofgame"` link goes, as a full URL. null for other links.
+| skip_game_open
+| `"outofgame"` links only. true opens the URL without opening the game, so the link can't have a reward.
+| max_clicks
+| The total number of claims of the reward. 0 means no limit.
+| expiration_date
+| When the reward stops being claimable, as an ISO 8601 time with an offset, such as `"2030-12-31T23:59:59Z"`. Teak returns it in UTC. null means it doesn't expire. A new link's expiration can't be in the past.
+| channel
+| Where you'll share the link: `"facebook"`, `"instagram"`, `"youtube"`, `"twitter"` (X), `"bluesky"` or `"generic_link"` (the default).
+| share_at
+| The date you plan to share the link, such as `"2030-12-24"`. It's the Date Tag in the Dashboard.
+| archived
+| true if the link is archived. You can only set it on an existing link. Archiving expires the reward.
+| id
+| Read only. The id of the link.
+| created_at, updated_at
+| Read only.
+|===
+
+For `skip_game_open` and `archived`, false, 0, `"false"` and `"0"` mean false. Sending null is the same as leaving the key out. All other values mean true.
+
+== Creating
+[cols="1h,3a", frame="none", grid="none"]
+|===
+| Endpoint
+| https://api.gocarrot.com/v2/reward_links
+| Request Type
+| POST
+| Content-Type
+| application/json
+|===
+
+Send `name` and any other writable keys of <<The Reward Link Object>>. Teak ignores keys it doesn't know, so check the link in the response. For example, a `bundle_id` key is ignored, and the link gets no reward.
+
+.Example request
+[source, json]
+----
+{"game_id":"1234567890","secret_key":"your-server-secret","name":"December 24 post","bundle_name":"Daily Coins","channel":"facebook","share_at":"2030-12-24"}
+----
+
+=== Success Response
+
+:response-code: 200
+:response-body: JSON dictionary with "status" and "reward_link" keys. "status" will be "ok". "reward_link" is the new link.
+:response-example: {"status":"ok","reward_link":{"id":12345,"name":"December 24 post","url":"https://yourgame.example.com/abc123","description":null,"bundle_name":"Daily Coins","redemption_type":"standard","link_type":"default","link":null,"skip_game_open":false,"max_clicks":0,"expiration_date":null,"channel":"facebook","share_at":"2030-12-24","archived":false,"created_at":"2030-12-01T17:00:00Z","updated_at":"2030-12-01T17:00:00Z"}}
+include::partial$response.adoc[]
+:!response-example:
+
+== Listing
+[cols="1h,3a", frame="none", grid="none"]
+|===
+| Endpoint
+| https://api.gocarrot.com/v2/reward_links
+| Request Type
+| GET
+|===
+
+Returns your game's reward links in ascending order of id, including archived ones. Deleted links aren't returned.
+
+=== Optional Parameters
+[cols="1,3a", stripes="even"]
+|===
+|Name | Description
+
+| limit
+| The maximum number of links to return. Will be clamped to [1, 1000]. Defaults to 1,000.
+| after
+| A pagination token from the `paging` key of a previous response.
+|===
+
+=== Success Response
+
+:response-code: 200
+:response-body: JSON dictionary with "status" and "reward_links" keys, and potentially a "paging" key. "reward_links" is an array of links. "paging" is a dictionary with "cursors" and "next" keys: "cursors" contains an "after" key, whose value you pass as the "after" parameter to get the next page, and "next" is the path of the next page, without "game_id" or "secret_key".
+include::partial$response.adoc[]
+
+A response has a `paging` key whenever it holds as many links as the limit, so the last page can be empty. Keep requesting pages until a response has no `paging` key.
+
+== Reading
+[cols="1h,3a", frame="none", grid="none"]
+|===
+| Endpoint
+| https://api.gocarrot.com/v2/reward_links/\{id\}
+| Request Type
+| GET
+|===
+
+=== Success Response
+
+:response-code: 200
+:response-body: JSON dictionary with "status" and "reward_link" keys.
+include::partial$response.adoc[]
+
+== Updating
+[cols="1h,3a", frame="none", grid="none"]
+|===
+| Endpoint
+| https://api.gocarrot.com/v2/reward_links/\{id\}
+| Request Type
+| PATCH or PUT
+| Content-Type
+| application/json
+|===
+
+Only the keys you send change. Send null to clear `bundle_name`, `description`, `expiration_date` or `share_at`.
+
+Removing the reward bundle or archiving a link expires its reward right away. Adding a bundle back, or unarchiving, doesn't restore the old expiration time. Send a new `expiration_date`, or null, in the same request.
+
+=== Success Response
+
+:response-code: 200
+:response-body: JSON dictionary with "status" and "reward_link" keys. "reward_link" is the updated link.
+include::partial$response.adoc[]
+
+== Deleting
+[cols="1h,3a", frame="none", grid="none"]
+|===
+| Endpoint
+| https://api.gocarrot.com/v2/reward_links/\{id\}
+| Request Type
+| DELETE
+|===
+
+Deletes the link and expires its reward.
+
+=== Success Response
+
+:response-code: 200
+:response-body: JSON dictionary with a "status" key, which will be "ok".
+:response-example: {"status":"ok"}
+include::partial$response.adoc[]
+:!response-example:
+
+== Error Responses
+
+=== Not Found
+
+:response-code: 404
+:response-body: JSON dictionary with "status" and "errors" keys. "status" will be "error". "errors" will contain the key "id" if your game has no link with that id, or the key "game_id" if the App ID is unknown.
+include::partial$response.adoc[]
+
+=== Validation Error
+
+:response-code: 422
+:response-body: JSON dictionary with "status" and "errors" keys. "status" will be "error". "errors" is a dictionary in which the keys are the parameters which failed to meet requirements, and the values are arrays of human readable messages. The key "base" is used for problems with your game's settings. Nothing is saved.
+:response-example: {"status":"error","errors":{"name":["has already been taken"]}}
+include::partial$response.adoc[]
+:!response-example:
+
+=== Authorization Error
+
+:response-code: 403
+:response-body: JSON dictionary with "status" and "errors" keys. "status" will be "error". "errors" will contain the key "authorization".
+include::partial$response.adoc[]
+
+=== Rate Limit Response
+
+:response-code: 429
+:response-body: JSON dictionary with "status" and "errors" keys. "status" will be "rate_limit". "errors" will contain the key "rate_limit".
+include::partial$response.adoc[]
