@@ -211,27 +211,12 @@ components:
         bundle_name:
           type: [string, "null"]
           description: The Reward Bundle the link gives, ignoring case. null means no reward.
-        redemption_type:
-          type: string
-          enum: [standard, single_use, dynamo]
-          default: standard
-          description: >-
-            `standard`: many players can claim the same link. `single_use`: only
-            one player can claim each link; generate the individual links with
-            Generate Bulk in the Dashboard. `dynamo`: a Dynamo Protected Link,
-            which needs Dynamo and ShortLinks set up for the app. Can't change
-            after the link is created.
-        link_type:
-          type: string
-          enum: [default, deeplink, outofgame, split]
-          default: default
-          description: >-
-            `default` launches the game, `deeplink` opens a place in the game and
-            `outofgame` goes to a URL outside it. Some older links read as
-            `split`, which can't be set.
         link:
           type: [string, "null"]
-          description: A path such as `/store` for `deeplink`, or a full URL for `outofgame`.
+          description: >-
+            A path such as `/store` for `deeplink`, or a full URL for
+            `outofgame`. Send it when creating one of those links or changing a
+            link to one of those types.
         skip_game_open:
           type: boolean
           description: >-
@@ -240,7 +225,7 @@ components:
         max_clicks:
           type: integer
           minimum: 0
-          description: The total number of claims of the reward. 0 means no limit.
+          description: The maximum number of players who can claim the reward. 0 means no limit.
         expiration_date:
           type: [string, "null"]
           format: date-time
@@ -250,14 +235,20 @@ components:
         channel:
           type: string
           enum: [facebook, instagram, youtube, twitter, bluesky, generic_link]
-          default: generic_link
         share_at:
           type: [string, "null"]
           format: date
           description: The date you plan to share the link. The Date Tag in the Dashboard.
-        archived:
-          type: boolean
-          description: Only on an existing link. Archiving expires the reward.
+    RedemptionType:
+      type: string
+      enum: [standard, single_use, dynamo]
+      description: >-
+        Who can claim the link's reward. Can't change after the link is created.
+        `standard`: many players can claim the same link. `single_use`: only one
+        player can claim each link; `url` isn't one of those one-time links, so
+        generate them with Generate Bulk in the Dashboard. `dynamo`: a Dynamo
+        Protected Link. Give `url` to Dynamo to protect; a player who opens it
+        directly gets no reward. Needs Dynamo and ShortLinks set up for the app.
     CreateRewardLinkRequest:
       allOf:
         - $ref: "#/components/schemas/RewardLinkFields"
@@ -268,6 +259,17 @@ components:
               type: string
             secret_key:
               type: string
+            redemption_type:
+              $ref: "#/components/schemas/RedemptionType"
+            link_type:
+              type: string
+              enum: [default, deeplink, outofgame]
+              default: default
+              description: >-
+                `default` launches the game, `deeplink` opens a place in the game
+                and `outofgame` goes to a URL outside it.
+            channel:
+              default: generic_link
     UpdateRewardLinkRequest:
       allOf:
         - $ref: "#/components/schemas/RewardLinkFields"
@@ -278,6 +280,12 @@ components:
               type: string
             secret_key:
               type: string
+            link_type:
+              type: string
+              enum: [default, deeplink, outofgame]
+            archived:
+              type: boolean
+              description: Archiving expires the reward.
     RewardLink:
       allOf:
         - $ref: "#/components/schemas/RewardLinkFields"
@@ -289,7 +297,17 @@ components:
             url:
               type: string
               readOnly: true
-              description: The link to share.
+              description: >-
+                The link to share for a `standard` link. For `single_use` and
+                `dynamo`, see `redemption_type`.
+            redemption_type:
+              $ref: "#/components/schemas/RedemptionType"
+            link_type:
+              type: string
+              enum: [default, deeplink, outofgame, split]
+              description: Some older links read as `split`, which can't be set.
+            archived:
+              type: boolean
             created_at:
               type: string
               format: date-time

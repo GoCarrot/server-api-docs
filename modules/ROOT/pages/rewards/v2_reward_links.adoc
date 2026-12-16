@@ -1,6 +1,6 @@
 = Reward Link Management
 
-These endpoints create, list, read, update and delete reward links, the links you manage in the Dashboard under Links. Use them to make many links from a script, such as one for each day's post.
+These endpoints create, list, read, update and delete reward links, the xref:ROOT:user-guide:page$links.adoc[links, window=_blank] you manage in the Dashboard under Links. Use them to make many links from a script, such as one for each day's post.
 
 Every endpoint takes your `game_id` and `secret_key`. Send them as query parameters with GET and DELETE, and in the JSON body with POST, PATCH and PUT.
 
@@ -14,8 +14,6 @@ Every endpoint takes your `game_id` and `secret_key`. Send them as query paramet
 | Your Teak Server Secret
 |===
 
-Each endpoint may be called 5 times per second.
-
 == The Reward Link Object
 
 You write a link with the same keys you read it with. Only `name` is required.
@@ -27,21 +25,25 @@ You write a link with the same keys you read it with. Only `name` is required.
 | name
 | Your name for the link. Teak doesn't generate one. Up to 255 characters, and not the name of another of your game's reward links, ignoring case. You can reuse the name of a deleted link.
 | url
-| Read only. The link to share.
+| Read only. The link to share for a `"standard"` link. `"single_use"` and `"dynamo"` links work differently: see `redemption_type`.
 | description
 | A note about the link, up to 1,024 characters.
 | bundle_name
-| The name of the Reward Bundle the link gives, ignoring case. null means no reward.
+| The name of the xref:ROOT:user-guide:page$rewards.adoc#_bundle_creation[Reward Bundle, window=_blank] the link gives, ignoring case. null means no reward.
 | redemption_type
-| `"standard"` (the default): many players can claim the same link. `"single_use"`: only one player can claim each link; generate the individual links with Generate Bulk in the Dashboard. `"dynamo"`: a Dynamo Protected Link, which needs Dynamo and ShortLinks set up for your game. You can't change this after you create the link.
+| Who can claim the link's reward. You can't change this after you create the link.
+
+`"standard"` (the default):: Many players can claim the same link.
+`"single_use"`:: Only one player can claim each link. `url` isn't one of those one-time links: generate them with Generate Bulk in the Dashboard.
+`"dynamo"`:: A xref:ROOT:user-guide:page$links.adoc#_dynamo_protected_links[Dynamo Protected Link, window=_blank]. Give `url` to Dynamo to protect, as you would the Dashboard's Copy Dynamo URL. Don't share it directly: a player who opens it that way gets no reward. Needs Dynamo and ShortLinks (Teak's short link URLs) set up for your game.
 | link_type
 | `"default"` launches the game. `"deeplink"` opens a place in the game. `"outofgame"` goes to a URL outside the game. Some older links read as `"split"`, which you can't set.
 | link
-| Where a `"deeplink"` link goes, as a path such as `"/store"`, or where an `"outofgame"` link goes, as a full URL. null for other links.
+| Where a `"deeplink"` link goes, as a path such as `"/store"`, or where an `"outofgame"` link goes, as a full URL. null for other links. Send it when you create a `"deeplink"` or `"outofgame"` link, or change a link to one of those types. To change a link back to `"default"`, send only `link_type`.
 | skip_game_open
 | `"outofgame"` links only. true opens the URL without opening the game, so the link can't have a reward.
 | max_clicks
-| The total number of claims of the reward. 0 means no limit.
+| The maximum number of players who can claim the reward. 0 means no limit.
 | expiration_date
 | When the reward stops being claimable, as an ISO 8601 time with an offset, such as `"2030-12-31T23:59:59Z"`. Teak returns it in UTC. null means it doesn't expire. A new link's expiration can't be in the past.
 | channel
@@ -56,7 +58,7 @@ You write a link with the same keys you read it with. Only `name` is required.
 | Read only.
 |===
 
-For `skip_game_open` and `archived`, false, 0, `"false"` and `"0"` mean false. Sending null is the same as leaving the key out. All other values mean true.
+`skip_game_open` and `archived` are booleans. For these two keys, false, 0, `"false"` and `"0"` mean false, null is the same as leaving the key out, and all other values mean true.
 
 == Creating
 [cols="1h,3a", frame="none", grid="none"]
@@ -67,6 +69,8 @@ For `skip_game_open` and `archived`, false, 0, `"false"` and `"0"` mean false. S
 | POST
 | Content-Type
 | application/json
+| Rate Limiting
+| 5 requests per second
 |===
 
 Send `name` and any other writable keys of <<The Reward Link Object>>. Teak ignores keys it doesn't know, so check the link in the response. For example, a `bundle_id` key is ignored, and the link gets no reward.
@@ -92,6 +96,8 @@ include::partial$response.adoc[]
 | https://api.gocarrot.com/v2/reward_links
 | Request Type
 | GET
+| Rate Limiting
+| 5 requests per second
 |===
 
 Returns your game's reward links in ascending order of id, including archived ones. Deleted links aren't returned.
@@ -122,6 +128,8 @@ A response has a `paging` key whenever it holds as many links as the limit, so t
 | https://api.gocarrot.com/v2/reward_links/\{id\}
 | Request Type
 | GET
+| Rate Limiting
+| 5 requests per second
 |===
 
 === Success Response
@@ -139,11 +147,13 @@ include::partial$response.adoc[]
 | PATCH or PUT
 | Content-Type
 | application/json
+| Rate Limiting
+| 5 requests per second
 |===
 
 Only the keys you send change. Send null to clear `bundle_name`, `description`, `expiration_date` or `share_at`.
 
-Removing the reward bundle or archiving a link expires its reward right away. Adding a bundle back, or unarchiving, doesn't restore the old expiration time. Send a new `expiration_date`, or null, in the same request.
+Removing the reward bundle or archiving a link expires its reward right away. Adding a bundle back, or unarchiving, doesn't restore the old expiration time. In the request that adds the bundle back or sets `archived` to false, also send `expiration_date`, either a new time or null. Without it, the reward stays expired.
 
 === Success Response
 
@@ -158,6 +168,8 @@ include::partial$response.adoc[]
 | https://api.gocarrot.com/v2/reward_links/\{id\}
 | Request Type
 | DELETE
+| Rate Limiting
+| 5 requests per second
 |===
 
 Deletes the link and expires its reward.
