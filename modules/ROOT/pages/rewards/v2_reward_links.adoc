@@ -45,7 +45,7 @@ You write a link with the same keys you read it with. Only `name` is required.
 | max_clicks
 | The maximum number of players who can claim the reward. 0 means no limit.
 | expiration_date
-| When the reward stops being claimable, as an ISO 8601 time with an offset, such as `"2030-12-31T23:59:59Z"`. Teak returns it in UTC. null means it doesn't expire. A new link's expiration can't be in the past.
+| When the reward stops being claimable, as an ISO 8601 time, such as `"2030-12-31T23:59:59Z"`. A time without an offset is read as UTC. Teak returns it in UTC. null means it doesn't expire. A new link's expiration can't be in the past.
 | channel
 | Where you'll share the link: `"facebook"`, `"instagram"`, `"youtube"`, `"twitter"` (X), `"bluesky"` or `"generic_link"` (the default).
 | share_at

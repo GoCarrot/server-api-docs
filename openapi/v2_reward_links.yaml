@@ -230,8 +230,8 @@ components:
           type: [string, "null"]
           format: date-time
           description: >-
-            When the reward stops being claimable. Needs an offset; returned in
-            UTC. A new link's expiration can't be in the past.
+            When the reward stops being claimable. Read as UTC without an offset;
+            returned in UTC. A new link's expiration can't be in the past.
         channel:
           type: string
           enum: [facebook, instagram, youtube, twitter, bluesky, generic_link]
