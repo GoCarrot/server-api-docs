@@ -1,9 +1,7 @@
 openapi: 3.1.0
 info:
-  title: Teak Reward Link API
-  description: >-
-    Create, list, read, update and delete reward links, the links you manage in
-    the Dashboard under Links.
+  title: Teak Link API
+  description: Create, list, read, update and delete the links in the Dashboard's Links section.
   version: "2.0"
   contact:
     name: Teak
@@ -14,13 +12,11 @@ servers:
     description: Production
 
 paths:
-  /v2/reward_links:
+  /v2/links:
     get:
-      operationId: listRewardLinks
-      summary: List reward links
-      description: >-
-        Returns the app's reward links in ascending order of id, including
-        archived ones. Deleted links aren't returned.
+      operationId: listLinks
+      summary: List links
+      description: Returns the app's links by ascending id, archived ones included and deleted ones not.
       parameters:
         - $ref: "#/components/parameters/GameId"
         - $ref: "#/components/parameters/SecretKey"
@@ -29,7 +25,7 @@ paths:
           schema:
             type: integer
             default: 1000
-          description: The maximum number of links to return. Clamped to 1 through 1000.
+          description: The most links to return. Clamped to 1 through 1000.
         - name: after
           in: query
           schema:
@@ -37,11 +33,11 @@ paths:
           description: The `paging.cursors.after` value from a previous response.
       responses:
         "200":
-          description: A page of reward links.
+          description: A page of links.
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/RewardLinkListResponse"
+                $ref: "#/components/schemas/LinkListResponse"
         "403":
           $ref: "#/components/responses/Forbidden"
         "404":
@@ -51,22 +47,22 @@ paths:
         "429":
           $ref: "#/components/responses/RateLimited"
     post:
-      operationId: createRewardLink
-      summary: Create a reward link
+      operationId: createLink
+      summary: Create a link
       description: Keys Teak doesn't know are ignored, so check the link in the response.
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/CreateRewardLinkRequest"
+              $ref: "#/components/schemas/CreateLinkRequest"
       responses:
         "200":
           description: The new link.
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/RewardLinkResponse"
+                $ref: "#/components/schemas/LinkResponse"
         "403":
           $ref: "#/components/responses/Forbidden"
         "404":
@@ -75,17 +71,17 @@ paths:
           $ref: "#/components/responses/Invalid"
         "429":
           $ref: "#/components/responses/RateLimited"
-  /v2/reward_links/{id}:
+  /v2/links/{id}:
     parameters:
       - name: id
         in: path
         required: true
         schema:
           type: integer
-        description: The id of a reward link.
+        description: The id of a link.
     get:
-      operationId: getRewardLink
-      summary: Read a reward link
+      operationId: getLink
+      summary: Read a link
       parameters:
         - $ref: "#/components/parameters/GameId"
         - $ref: "#/components/parameters/SecretKey"
@@ -95,7 +91,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/RewardLinkResponse"
+                $ref: "#/components/schemas/LinkResponse"
         "403":
           $ref: "#/components/responses/Forbidden"
         "404":
@@ -103,26 +99,26 @@ paths:
         "429":
           $ref: "#/components/responses/RateLimited"
     patch:
-      operationId: updateRewardLink
-      summary: Change a reward link
+      operationId: updateLink
+      summary: Change a link
       description: >-
-        Only the keys sent change. `PUT` is accepted too. Removing the reward
-        bundle or archiving a link expires its reward right away. Adding a bundle
-        back, or unarchiving, doesn't restore the old expiration time: send a new
-        `expiration_date`, or null, in the same request.
+        Only the keys sent change. `PUT` is accepted too. Removing the bundle or
+        archiving expires the reward right away. Adding the bundle back or
+        unarchiving doesn't restore the old expiration: send `expiration_date`
+        (a new time or null) in the same request.
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/UpdateRewardLinkRequest"
+              $ref: "#/components/schemas/UpdateLinkRequest"
       responses:
         "200":
           description: The updated link.
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/RewardLinkResponse"
+                $ref: "#/components/schemas/LinkResponse"
         "403":
           $ref: "#/components/responses/Forbidden"
         "404":
@@ -132,8 +128,8 @@ paths:
         "429":
           $ref: "#/components/responses/RateLimited"
     delete:
-      operationId: deleteRewardLink
-      summary: Delete a reward link
+      operationId: deleteLink
+      summary: Delete a link
       description: Deletes the link and expires its reward.
       parameters:
         - $ref: "#/components/parameters/GameId"
@@ -186,25 +182,21 @@ components:
           schema:
             $ref: "#/components/schemas/ErrorResponse"
     Invalid:
-      description: >-
-        Validation error. `errors` is keyed by parameter, or `base` for problems
-        with the game's settings. Nothing is saved.
+      description: Validation error. `errors` is keyed by parameter, or `base` for game settings. Nothing is saved.
       content:
         application/json:
           schema:
             $ref: "#/components/schemas/ErrorResponse"
     RateLimited:
-      description: Rate limit exceeded. Each endpoint may be called 5 times per second.
+      description: Over 5 requests per second.
   schemas:
-    RewardLinkFields:
+    LinkFields:
       type: object
       properties:
         name:
           type: string
           maxLength: 255
-          description: >-
-            Must not be the name of another of the app's reward links, ignoring
-            case. A deleted link's name can be used again.
+          description: Must differ from the app's other link names, ignoring case. A deleted link's name can be reused.
         description:
           type: [string, "null"]
           maxLength: 1024
@@ -214,44 +206,37 @@ components:
         link:
           type: [string, "null"]
           description: >-
-            A path such as `/store` for `deeplink`, or a full URL for
-            `outofgame`. Send it when creating one of those links or changing a
-            link to one of those types.
+            A path such as `/store` for `deeplink`, or a full URL for `outofgame`.
+            Send it when creating one or changing a link to one.
         skip_game_open:
           type: boolean
-          description: >-
-            `outofgame` links only. Opens the URL without opening the game, so the
-            link can't have a reward.
+          description: "`outofgame` only. Opens the URL without the game, so the link can't have a reward."
         max_clicks:
           type: integer
           minimum: 0
-          description: The maximum number of players who can claim the reward. 0 means no limit.
+          description: The most players who can claim the reward. 0 means no limit.
         expiration_date:
           type: [string, "null"]
           format: date-time
-          description: >-
-            When the reward stops being claimable. Read as UTC without an offset;
-            returned in UTC. A new link's expiration can't be in the past.
+          description: No offset means UTC; returned in UTC. A new link's can't be in the past.
         channel:
           type: string
           enum: [facebook, instagram, youtube, twitter, bluesky, generic_link]
         share_at:
           type: [string, "null"]
           format: date
-          description: The date you plan to share the link. The Date Tag in the Dashboard.
+          description: The date you plan to share the link. The Dashboard's Date Tag.
     RedemptionType:
       type: string
       enum: [standard, single_use, dynamo]
       description: >-
-        Who can claim the link's reward. Can't change after the link is created.
-        `standard`: many players can claim the same link. `single_use`: only one
-        player can claim each link; `url` isn't one of those one-time links, so
-        generate them with Generate Bulk in the Dashboard. `dynamo`: a Dynamo
-        Protected Link. Give `url` to Dynamo to protect; a player who opens it
-        directly gets no reward. Needs Dynamo and ShortLinks set up for the app.
-    CreateRewardLinkRequest:
+        Who can claim the reward. Fixed at creation. `standard`: many players.
+        `single_use`: one player per link, and `url` isn't one of them (use
+        Generate Bulk in the Dashboard). `dynamo`: a Dynamo Protected Link; give
+        `url` to Dynamo, not players. Needs Dynamo and ShortLinks.
+    CreateLinkRequest:
       allOf:
-        - $ref: "#/components/schemas/RewardLinkFields"
+        - $ref: "#/components/schemas/LinkFields"
         - type: object
           required: [game_id, secret_key, name]
           properties:
@@ -265,14 +250,11 @@ components:
               type: string
               enum: [default, deeplink, outofgame]
               default: default
-              description: >-
-                `default` launches the game, `deeplink` opens a place in the game
-                and `outofgame` goes to a URL outside it.
             channel:
               default: generic_link
-    UpdateRewardLinkRequest:
+    UpdateLinkRequest:
       allOf:
-        - $ref: "#/components/schemas/RewardLinkFields"
+        - $ref: "#/components/schemas/LinkFields"
         - type: object
           required: [game_id, secret_key]
           properties:
@@ -286,9 +268,9 @@ components:
             archived:
               type: boolean
               description: Archiving expires the reward.
-    RewardLink:
+    Link:
       allOf:
-        - $ref: "#/components/schemas/RewardLinkFields"
+        - $ref: "#/components/schemas/LinkFields"
         - type: object
           properties:
             id:
@@ -297,15 +279,13 @@ components:
             url:
               type: string
               readOnly: true
-              description: >-
-                The link to share for a `standard` link. For `single_use` and
-                `dynamo`, see `redemption_type`.
+              description: The URL to share for a `standard` link. See `redemption_type` for the others.
             redemption_type:
               $ref: "#/components/schemas/RedemptionType"
             link_type:
               type: string
               enum: [default, deeplink, outofgame, split]
-              description: Some older links read as `split`, which can't be set.
+              description: Older links can read `split`, which can't be set.
             archived:
               type: boolean
             created_at:
@@ -316,29 +296,27 @@ components:
               type: string
               format: date-time
               readOnly: true
-    RewardLinkResponse:
+    LinkResponse:
       type: object
       properties:
         status:
           type: string
           enum: [ok]
-        reward_link:
-          $ref: "#/components/schemas/RewardLink"
-    RewardLinkListResponse:
+        link:
+          $ref: "#/components/schemas/Link"
+    LinkListResponse:
       type: object
       properties:
         status:
           type: string
           enum: [ok]
-        reward_links:
+        links:
           type: array
           items:
-            $ref: "#/components/schemas/RewardLink"
+            $ref: "#/components/schemas/Link"
         paging:
           type: object
-          description: >-
-            Present whenever the page holds as many links as the limit, so the
-            last page can be empty. Request pages until it's absent.
+          description: Present when the page is full, so the last page can be empty. Request pages until it's absent.
           properties:
             cursors:
               type: object
@@ -347,8 +325,7 @@ components:
                   type: string
             next:
               type: string
-              description: >-
-                The path of the next page, without `game_id` or `secret_key`.
+              description: The next page's path, without `game_id` or `secret_key`.
     ErrorResponse:
       type: object
       properties:

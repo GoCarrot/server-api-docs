@@ -1,0 +1,138 @@
+= Link Management
+
+These endpoints create, list, read, update and delete the xref:ROOT:user-guide:page$links.adoc[links, window=_blank] in the Dashboard's Links section. Use them to make many links from a script, such as one for each day's post.
+
+Every endpoint takes your `game_id` (your Teak App ID) and `secret_key` (your Teak Server Secret): as query parameters with GET and DELETE, in the JSON body otherwise. Each endpoint allows 5 requests per second.
+
+== The Link Object
+
+You write a link with the same keys you read it with. Only `name` is required.
+
+[cols="1,3a", stripes="even"]
+|===
+|Key | Description
+
+| name
+| Your name for the link, up to 255 characters. It must differ from your game's other link names, ignoring case. You can reuse a deleted link's name.
+| url
+| Read only. The URL to share for a `"standard"` link. See `redemption_type` for the others.
+| description
+| A note about the link, up to 1,024 characters.
+| bundle_name
+| The xref:ROOT:user-guide:page$rewards.adoc#_bundle_creation[Reward Bundle, window=_blank] the link gives, ignoring case. null means no reward.
+| redemption_type
+| Who can claim the reward. You can't change it after you create the link.
+
+`"standard"` (the default):: Many players can claim the link.
+`"single_use"`:: One player can claim each link. `url` isn't one of those: make them with Generate Bulk in the Dashboard.
+`"dynamo"`:: A xref:ROOT:user-guide:page$links.adoc#_dynamo_protected_links[Dynamo Protected Link, window=_blank]. Give `url` to Dynamo, not to players: opened directly, it gives no reward. Needs Dynamo and ShortLinks set up for your game.
+| link_type
+| `"default"` opens the game, `"deeplink"` a place in the game and `"outofgame"` a URL outside it. Older links can read `"split"`, which you can't set.
+| link
+| The path of a `"deeplink"` link, such as `"/store"`, or the full URL of an `"outofgame"` link. Send it when you create one or change a link to one. To go back to `"default"`, send only `link_type`.
+| skip_game_open
+| `"outofgame"` links only. true opens the URL without opening the game, so the link can't have a reward.
+| max_clicks
+| The most players who can claim the reward. 0 means no limit.
+| expiration_date
+| When the reward stops being claimable, as an ISO 8601 time such as `"2030-12-31T23:59:59Z"`. No offset means UTC, and Teak returns UTC. null means never. A new link's can't be in the past.
+| channel
+| Where you'll share the link: `"facebook"`, `"instagram"`, `"youtube"`, `"twitter"` (X), `"bluesky"` or `"generic_link"` (the default).
+| share_at
+| The date you plan to share the link, such as `"2030-12-24"`. It's the Dashboard's Date Tag.
+| archived
+| true if archived. You can only set it on an existing link, and archiving expires the reward.
+| id, created_at, updated_at
+| Read only.
+|===
+
+`skip_game_open` and `archived` are booleans: false, 0, `"false"` and `"0"` are false, null is the same as leaving the key out, and anything else is true.
+
+== Creating
+[cols="1h,3a", frame="none", grid="none"]
+|===
+| Endpoint
+| https://api.gocarrot.com/v2/links
+| Request Type
+| POST
+|===
+
+Send `name` and any other keys of <<The Link Object>>. Teak ignores keys it doesn't know, so check the link in the response: a misspelled `bundle_name` makes a link with no reward.
+
+.Example request
+[source, json]
+----
+{"game_id":"1234567890","secret_key":"your-server-secret","name":"December 24 post","bundle_name":"Daily Coins","channel":"facebook","share_at":"2030-12-24"}
+----
+
+:response-code: 200
+:response-body: JSON dictionary with "status" and "link" keys. "status" will be "ok". "link" is the new link.
+:response-example: {"status":"ok","link":{"id":12345,"name":"December 24 post","url":"https://yourgame.example.com/abc123","description":null,"bundle_name":"Daily Coins","redemption_type":"standard","link_type":"default","link":null,"skip_game_open":false,"max_clicks":0,"expiration_date":null,"channel":"facebook","share_at":"2030-12-24","archived":false,"created_at":"2030-12-01T17:00:00Z","updated_at":"2030-12-01T17:00:00Z"}}
+include::partial$response.adoc[]
+:!response-example:
+
+== Listing
+[cols="1h,3a", frame="none", grid="none"]
+|===
+| Endpoint
+| https://api.gocarrot.com/v2/links
+| Request Type
+| GET
+| Optional Parameters
+| `limit`: the most links to return, 1 to 1,000 (the default). `after`: the `paging` token from a previous response.
+|===
+
+Returns your game's links by ascending id, archived ones included and deleted ones not. The response has "status", "links" (an array) and, when a page is full, "paging": its `cursors.after` is the next request's `after`, and `next` is that request's path. The last page can be empty, so keep requesting until there's no "paging".
+
+== Reading
+[cols="1h,3a", frame="none", grid="none"]
+|===
+| Endpoint
+| https://api.gocarrot.com/v2/links/\{id\}
+| Request Type
+| GET
+|===
+
+The response has "status" and "link".
+
+== Updating
+[cols="1h,3a", frame="none", grid="none"]
+|===
+| Endpoint
+| https://api.gocarrot.com/v2/links/\{id\}
+| Request Type
+| PATCH or PUT
+|===
+
+Only the keys you send change. Send null to clear `bundle_name`, `description`, `expiration_date` or `share_at`. The response has "status" and "link".
+
+Removing the bundle or archiving a link expires its reward right away. Adding the bundle back or unarchiving doesn't restore the old expiration: in that request, also send `expiration_date`, a new time or null.
+
+== Deleting
+[cols="1h,3a", frame="none", grid="none"]
+|===
+| Endpoint
+| https://api.gocarrot.com/v2/links/\{id\}
+| Request Type
+| DELETE
+|===
+
+Deletes the link and expires its reward. The response is `{"status":"ok"}`.
+
+== Errors
+
+An error response has a "status" of "error" (or "rate_limit") and an "errors" dictionary.
+
+[cols="1,3a", stripes="even"]
+|===
+|Status Code | Description
+
+| 403
+| The `secret_key` is wrong: "errors" has the key "authorization".
+| 404
+| "errors" has the key "id" if your game has no link with that id, or "game_id" if the App ID is unknown.
+| 422
+| "errors" maps each key that failed to a list of messages, with "base" for problems with your game's settings. Nothing is saved. For example, `{"status":"error","errors":{"name":["has already been taken"]}}`.
+| 429
+| Over the rate limit: "errors" has the key "rate_limit".
+|===
