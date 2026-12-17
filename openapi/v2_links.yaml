@@ -218,7 +218,7 @@ components:
         expiration_date:
           type: [string, "null"]
           format: date-time
-          description: No offset means UTC; returned in UTC. A new link's can't be in the past.
+          description: No offset means UTC; returned in UTC. A new link's `expiration_date` can't be in the past.
         channel:
           type: string
           enum: [facebook, instagram, youtube, twitter, bluesky, generic_link]
@@ -231,9 +231,9 @@ components:
       enum: [standard, single_use, dynamo]
       description: >-
         Who can claim the reward. Fixed at creation. `standard`: many players.
-        `single_use`: one player per link, and `url` isn't one of them (use
-        Generate Bulk in the Dashboard). `dynamo`: a Dynamo Protected Link; give
-        `url` to Dynamo, not players. Needs Dynamo and ShortLinks.
+        `single_use`: one player per link, and `url` isn't one of those
+        one-time links (use Generate Bulk in the Dashboard). `dynamo`: a Dynamo Protected Link; give
+        `url` to Dynamo, not players. Needs Dynamo and ShortLinks (Teak's short link URLs).
     CreateLinkRequest:
       allOf:
         - $ref: "#/components/schemas/LinkFields"
