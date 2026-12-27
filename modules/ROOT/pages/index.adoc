@@ -37,6 +37,9 @@ Configure and validate reward callbacks to ensure your server grants rewards in 
 * xref:server-api::page$rewards/claiming.adoc[*Claiming Teak Rewards*] +
 Securely claim Teak rewards on your server or client so players receive their in-game coins or items.
 
+* xref:server-api::page$other/server_secret_rotation.adoc[*Rotating Your Server Secret*] +
+Replace your server secret without downtime, with both secrets accepted while you switch over.
+
 * xref:server-api::page$other/v2_player_properties.adoc[*Player Properties*] +
 Set a player's custom attributes to enable personalized notifications and advanced segmentation.
 

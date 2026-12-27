@@ -15,3 +15,4 @@
 * xref:page$other/v2_exclusions.adoc[Exclusion Management]
 * xref:page$other/v2_identify.adoc[Server to Server Player Sessions]
 * xref:page$other/v2_users.adoc[Player Removal]
+* xref:page$other/server_secret_rotation.adoc[Rotating Your Server Secret]
