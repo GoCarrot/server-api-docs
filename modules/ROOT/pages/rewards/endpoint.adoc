@@ -62,18 +62,6 @@ Compute the signature over the `reward` value exactly as received. Don't decode 
 
 Furthermore, you should confirm that the player has not already been granted a reward with the given `event_id`. If a network failure or other intermittent error occurs, Teak will retry its request to your server endpoint. When doing so, all parameters, including `event_id`, will be identical. If the player has already been granted a reward with the given `event_id`, return a successful response and do no further processing
 
-== Rotating your server secret
-
-You can replace your server secret without downtime. There is no dashboard control for this yet, so xref:ROOT::page$support.adoc[contact support] to start.
-
-. Support creates a new secret and gives it to you. Teak now accepts the current or the new secret on your Server API calls, and still signs reward requests with the current one.
-. Update your endpoint to accept a reward request signed with either secret. If your server also verifies JWTs that Teak signs with your server secret, accept either secret there too.
-. Move your Server API calls to the new secret. If you use mParticle, change the app secret there too.
-. Tell support you are ready, and Teak switches to the new secret. Teak goes on accepting the old secret on your calls for 24 hours. Ask support if you need longer, up to 7 days.
-. Keep accepting the old secret on your endpoint for at least 72 hours after the switch, then remove it. Retries of a reward request signed before the switch still carry the old signature, and a JWT signed before it stays valid for 72 hours.
-
-If your secret has leaked and you can't wait, support can replace it immediately. Every earlier secret stops working at once, so rewards and Server API calls fail until your server has the new one.
-
 == Issuing the Reward
 
 Once the request has been validated, you must JSON decode the 'reward' parameter. This will be a dictionary of the internal id of the reward and the quantity. For example, many games internally refer to their earned and purchased currencies as "softCash" and "hardCash", while the user-facing names may be "Coins" and "Gold". In the reward dictionary, Teak will use the internal "softCash" and "hardCash" names. An example reward parameter would be
@@ -103,6 +91,18 @@ For example, a reward with a fractional quantity:
 == Responding to the request
 
 The server endpoint must respond with HTTP status code 200 and the string `TEAKOK` anywhere in the response body for Teak to consider the request successful. If the status code is not 200 or the string `TEAKOK` does not appear in the response body, Teak will retry the request 16 times with an exponential backoff over approximately three days. Each retry will be completely identical. No parameters will ever change between retries.
+
+== Rotating your server secret
+
+Your server secret is the Teak App Secret under "Server to Server Communication" in your app's settings. You can replace it without downtime. There is no dashboard control for this yet, so xref:ROOT::page$support.adoc[contact support] to start.
+
+. Support creates a new secret and gives it to you. Teak now accepts the current or the new secret on your Server API calls, and still signs reward requests with the current one.
+. Update your endpoint to accept a reward request signed with either secret. If you use JWT claim mode, accept either secret when verifying those JWTs too.
+. Move your Server API calls to the new secret. If you use mParticle, change the app secret there too.
+. Tell support you are ready, and Teak switches to the new secret, signing reward requests with it from then on. Teak goes on accepting the old secret on your calls for 24 hours. If you need longer, up to 7 days, ask before the switch.
+. Keep accepting the old secret on your endpoint for at least 72 hours after the switch, then remove it. Retries of a reward request signed before the switch still carry the old signature, and a JWT signed before it stays valid for 72 hours.
+
+If your secret has leaked and you can't wait, support can replace it immediately. Teak stops accepting every earlier secret at once, so your Server API calls fail until they use the new one. Your endpoint must accept the new secret and also *stop accepting the leaked one*, including when verifying JWTs, or anyone holding it can still forge reward requests. Reward requests still retrying with an old signature are rejected from then on.
 
 == Testing the endpoint
 
