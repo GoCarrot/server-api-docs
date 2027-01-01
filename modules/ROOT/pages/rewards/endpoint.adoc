@@ -90,7 +90,7 @@ For example, a reward with a fractional quantity:
 
 == Responding to the request
 
-The server endpoint must respond with HTTP status code 200 and the string `TEAKOK` anywhere in the response body for Teak to consider the request successful. If the status code is not 200 or the string `TEAKOK` does not appear in the response body, Teak will retry the request 16 times with an exponential backoff over approximately three days. Each retry will be completely identical. No parameters will ever change between retries.
+The server endpoint must respond with HTTP status code 200 and the string `TEAKOK` anywhere in the response body for Teak to consider the request successful. If the status code is not 200 or the string `TEAKOK` does not appear in the response body, Teak will retry the request 16 times with an exponential backoff over about two days. Each retry will be completely identical. No parameters will ever change between retries.
 
 == Testing the endpoint
 
