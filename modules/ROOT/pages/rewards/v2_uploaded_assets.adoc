@@ -1,7 +1,7 @@
 = Image Uploads
 :endpoint: v2/uploaded_assets
 
-Upload an image to get an id you can send to another endpoint. Today that's the `preview_image_id` of a xref:page$rewards/v2_links.adoc#_the_link_object[link].
+Upload an image to get an id you can send to another endpoint. Use it as the `preview_image_id` of a xref:page$rewards/v2_links.adoc#_the_link_object[link].
 
 == Uploading
 [cols="1h,3a", frame="none", grid="none"]
@@ -43,13 +43,15 @@ curl https://api.gocarrot.com/v2/uploaded_assets \
   -F media=@preview.png
 ----
 
+=== Success Response
+
 :response-code: 200
 :response-body: JSON dictionary with "status" and "uploaded_asset" keys. "status" will be "ok". "uploaded_asset" has the "id" to send elsewhere, its "media_purpose" and the "url" of the stored image.
 :response-example: {"status":"ok","uploaded_asset":{"id":12345,"media_purpose":"landing_page","url":"https://assets.example.com/preview.png"}}
 include::partial$response.adoc[]
 :!response-example:
 
-The image belongs to the app in `game_id`. Then set it on a link by sending its id as `preview_image_id` when you xref:page$rewards/v2_links.adoc#_creating[create] or xref:page$rewards/v2_links.adoc#_updating[update] the link.
+The image belongs to the app in `game_id`. To use it on a link, send its id as `preview_image_id` when you xref:page$rewards/v2_links.adoc#_creating[create] or xref:page$rewards/v2_links.adoc#_updating[update] the link.
 
 == Errors
 
