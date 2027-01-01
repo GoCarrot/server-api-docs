@@ -1,0 +1,105 @@
+openapi: 3.1.0
+info:
+  title: Teak Upload API
+  description: Upload an image and get an id to send to another endpoint.
+  version: "2.0"
+  contact:
+    name: Teak
+    url: https://teak.io
+
+servers:
+  - url: https://api.gocarrot.com
+    description: Production
+
+paths:
+  /v2/uploaded_assets:
+    post:
+      operationId: uploadAsset
+      summary: Upload an image
+      description: The whole request can be at most 20 MiB.
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [game_id, secret_key, media_purpose, media]
+              properties:
+                game_id:
+                  type: string
+                  description: Your Teak App ID.
+                secret_key:
+                  type: string
+                  description: Your Teak Server Secret.
+                media_purpose:
+                  type: string
+                  enum: [landing_page]
+                  description: What the image is for. `landing_page` is a link's preview image.
+                media:
+                  type: string
+                  format: binary
+                  description: A PNG or JPEG file.
+      responses:
+        "200":
+          description: The stored image.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    enum: [ok]
+                  uploaded_asset:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                      media_purpose:
+                        type: string
+                      url:
+                        type: string
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "413":
+          description: The request is over 20 MiB. The body is HTML, not JSON.
+        "422":
+          $ref: "#/components/responses/Invalid"
+        "429":
+          description: Over 5 requests per second.
+
+components:
+  responses:
+    Forbidden:
+      description: Invalid secret_key.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+    NotFound:
+      description: Unknown game_id.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+    Invalid:
+      description: Validation error, keyed by `media` or `media_purpose`. Nothing is saved.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+  schemas:
+    ErrorResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [error, rate_limit]
+        errors:
+          type: object
+          additionalProperties:
+            type: array
+            items:
+              type: string

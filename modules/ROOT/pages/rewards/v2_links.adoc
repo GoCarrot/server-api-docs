@@ -45,7 +45,7 @@ You write a link with the same keys you read it with. Only `name` is required.
 | preview_description
 | The description shown when the link is shared, up to 1,024 characters (longer is a 422). null until you set one.
 | preview_image_id
-| The id of an image for the shared link's preview. It must be a landing page image of your game. Read it from a link that has one; Teak has no endpoint that uploads or lists images yet. An id that doesn't exist, or isn't a landing page image of your game, is a 422 on `preview_image_id`. null until you set one.
+| The id of an image for the shared link's preview. It must be a landing page image of your game. xref:page$rewards/v2_uploaded_assets.adoc[Upload one], or read it from a link that has one; Teak has no endpoint that lists images. An id that doesn't exist, or isn't a landing page image of your game, is a 422 on `preview_image_id`. null until you set one.
 | archived
 | true if archived. You can only set it on an existing link, and archiving expires the reward.
 | id, created_at, updated_at
