@@ -1,0 +1,72 @@
+= Image Uploads
+:endpoint: v2/uploaded_assets
+
+Upload an image to get an id you can send to another endpoint. Use it as the `preview_image_id` of a xref:page$rewards/v2_links.adoc#_the_link_object[link].
+
+== Uploading
+[cols="1h,3a", frame="none", grid="none"]
+|===
+| Endpoint
+| https://api.gocarrot.com/{endpoint}
+| Request Type
+| POST
+| Content Type
+| `multipart/form-data`
+| Rate Limiting
+| 5 requests per second
+|===
+
+=== Required Parameters
+[cols="1,3a", stripes="even"]
+|===
+|Name | Description
+
+| game_id
+| Your Teak App ID.
+| secret_key
+| Your Teak Server Secret.
+| media_purpose
+| What the image is for. Must be `landing_page`, a link's preview image.
+| media
+| The image, sent as a file: a PNG or JPEG. A URL or `data:` URI sent as text is refused.
+|===
+
+The whole request can be at most 20 MiB.
+
+.Example request
+[source, shell]
+----
+curl https://api.gocarrot.com/v2/uploaded_assets \
+  -F game_id=1234567890 \
+  -F secret_key=your-server-secret \
+  -F media_purpose=landing_page \
+  -F media=@preview.png
+----
+
+=== Success Response
+
+:response-code: 200
+:response-body: JSON dictionary with "status" and "uploaded_asset" keys. "status" will be "ok". "uploaded_asset" has the "id" to send elsewhere, its "media_purpose" and the "url" of the stored image.
+:response-example: {"status":"ok","uploaded_asset":{"id":12345,"media_purpose":"landing_page","url":"https://assets.example.com/preview.png"}}
+include::partial$response.adoc[]
+:!response-example:
+
+The image belongs to the app in `game_id`. To use it on a link, send its id as `preview_image_id` when you xref:page$rewards/v2_links.adoc#_creating[create] or xref:page$rewards/v2_links.adoc#_updating[update] the link.
+
+== Errors
+
+[cols="1,3a", stripes="even"]
+|===
+|Status Code | Description
+
+| 403
+| The `secret_key` isn't this app's: "errors" has the key "authorization".
+| 404
+| The App ID is unknown: "errors" has the key "game_id".
+| 413
+| The request is over 20 MiB. The body is an HTML page, not JSON.
+| 422
+| "errors" maps "media" or "media_purpose" to a list of messages, for example if the file isn't a PNG or JPEG. Nothing is saved. For example, `{"status":"error","errors":{"media":["must be a png or jpeg"]}}`.
+| 429
+| Over the rate limit: "status" is "rate_limit" and "errors" has the key "rate_limit".
+|===
