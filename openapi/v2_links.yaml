@@ -211,6 +211,17 @@ components:
         skip_game_open:
           type: boolean
           description: "`outofgame` only. Opens the URL without the game, so the link can't have a reward."
+        preview_title:
+          type: [string, "null"]
+          maxLength: 1024
+          description: The title shown when the link is shared.
+        preview_description:
+          type: [string, "null"]
+          maxLength: 1024
+          description: The description shown when the link is shared.
+        preview_image_id:
+          type: [integer, "null"]
+          description: The id of a landing page image of the app, used as the shared link's preview image.
         max_clicks:
           type: integer
           minimum: 0
