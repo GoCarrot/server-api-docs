@@ -46,6 +46,8 @@ You write a link with the same keys you read it with. Only `name` is required.
 | The description shown when the link is shared, up to 1,024 characters (longer is a 422). null until you set one.
 | preview_image_id
 | The id of an image for the shared link's preview. It must be a landing page image of your game. Read it from a link that has one; Teak has no endpoint that uploads or lists images yet. An id that doesn't exist, or isn't a landing page image of your game, is a 422 on `preview_image_id`. null until you set one.
+| preview_image_url
+| The address of the preview image, or null when there isn't one. Read only.
 | archived
 | true if archived. You can only set it on an existing link, and archiving expires the reward.
 | id, created_at, updated_at
@@ -73,7 +75,7 @@ Send `name` and any other keys of <<The Link Object>>. Teak ignores keys it does
 
 :response-code: 200
 :response-body: JSON dictionary with "status" and "link" keys. "status" will be "ok". "link" is the new link.
-:response-example: {"status":"ok","link":{"id":12345,"name":"December 24 post","url":"https://yourgame.example.com/abc123","description":null,"bundle_name":"Daily Coins","redemption_type":"standard","link_type":"default","link":null,"skip_game_open":false,"max_clicks":0,"expiration_date":null,"channel":"facebook","share_at":"2030-12-24","archived":false,"preview_title":null,"preview_description":null,"preview_image_id":null,"created_at":"2030-12-01T17:00:00Z","updated_at":"2030-12-01T17:00:00Z"}}
+:response-example: {"status":"ok","link":{"id":12345,"name":"December 24 post","url":"https://yourgame.example.com/abc123","description":null,"bundle_name":"Daily Coins","redemption_type":"standard","link_type":"default","link":null,"skip_game_open":false,"max_clicks":0,"expiration_date":null,"channel":"facebook","share_at":"2030-12-24","archived":false,"preview_title":null,"preview_description":null,"preview_image_id":null,"preview_image_url":null,"created_at":"2030-12-01T17:00:00Z","updated_at":"2030-12-01T17:00:00Z"}}
 include::partial$response.adoc[]
 :!response-example:
 
