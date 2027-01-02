@@ -255,10 +255,6 @@ components:
               type: string
             secret_key:
               type: string
-            preview_image_url:
-              type: [string, "null"]
-              readOnly: true
-              description: The address of the preview image. null when `preview_image_id` is null.
             redemption_type:
               $ref: "#/components/schemas/RedemptionType"
             link_type:
@@ -295,6 +291,10 @@ components:
               type: string
               readOnly: true
               description: The URL to share for a `standard` link. See `redemption_type` for the others.
+            preview_image_url:
+              type: [string, "null"]
+              readOnly: true
+              description: The address of the preview image. null when `preview_image_id` is null.
             redemption_type:
               $ref: "#/components/schemas/RedemptionType"
             link_type:
